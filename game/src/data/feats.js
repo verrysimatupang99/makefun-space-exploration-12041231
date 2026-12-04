@@ -1,0 +1,43 @@
+const tagCount = (run, tag) => run.stats.scansByTag[tag] || 0;
+const sectorCount = (run, sector) => run.stats.scansBySector[sector] || 0;
+const visited = (run, key) => Boolean(run.stats.sectorsVisited[key]);
+const scanned = (run, site) => Boolean(run.stats.sitesScanned[site]);
+
+export const feats = [
+  { id: 'first-light', name: 'First Light', blurb: 'Complete the expedition’s first scan.', test: (run) => run.stats.scans >= 1 },
+  { id: 'cartographer', name: 'Cartographer', blurb: 'Hold charts of 5 wonders.', test: (run) => run.stats.scans >= 5 },
+  { id: 'atlas-hand', name: 'Atlas Hand', blurb: 'Hold charts of 12 wonders.', test: (run) => run.stats.scans >= 12 },
+  { id: 'deep-cartographer', name: 'Deep Cartographer', blurb: 'Hold charts of 20 wonders.', test: (run) => run.stats.scans >= 20 },
+  { id: 'archipelago-pilgrim', name: 'Archipelago Pilgrim', blurb: 'Enter 4 different sectors.', test: (run) => Object.keys(run.stats.sectorsVisited).length >= 4 },
+  { id: 'rim-voyager', name: 'Rim Voyager', blurb: 'Reach the Cakra Rim.', test: (run) => visited(run, 'cakra') },
+  { id: 'silent-crossing', name: 'Silent Crossing', blurb: 'Enter Selat Sunyi.', test: (run) => visited(run, 'selat') },
+  { id: 'stormreader', name: 'Stormreader', blurb: 'Complete a scan inside a storm phenomenon.', test: (run) => run.stats.stormScans >= 1 },
+  { id: 'emberproof', name: 'Emberproof', blurb: 'Chart a volcanic wonder and keep the hull intact.', test: (run) => tagCount(run, 'volcanic') >= 1 && run.resources.hull > 0 },
+  { id: 'tidewalker', name: 'Tidewalker', blurb: 'Chart 3 ocean wonders.', test: (run) => tagCount(run, 'ocean') >= 3 },
+  { id: 'relic-listener', name: 'Relic Listener', blurb: 'Chart 3 relics.', test: (run) => tagCount(run, 'relic') >= 3 },
+  { id: 'leviathan-friend', name: 'Leviathan Friend', blurb: 'Chart the Paus Erang.', test: (run) => scanned(run, 'paus-erang') },
+  { id: 'fuel-miser', name: 'Fuel Miser', blurb: 'Finish a scan with 12 fuel or less.', test: (run) => run.stats.lowFuelScans >= 1 },
+  { id: 'close-horizon', name: 'Close Horizon', blurb: 'Finish a scan with 30 hull or less.', test: (run) => run.stats.closeHullScans >= 1 },
+  { id: 'quartermaster', name: 'Quartermaster', blurb: 'Fill the stores completely.', test: (run) => run.stats.storesFilled >= 1 },
+  { id: 'shipwright-apprentice', name: 'Shipwright Apprentice', blurb: 'Fit 1 upgrade.', test: (run) => run.stats.upgradesBought >= 1 },
+  { id: 'shipwright-master', name: 'Shipwright Master', blurb: 'Fit 4 upgrades.', test: (run) => run.stats.upgradesBought >= 4 },
+  { id: 'full-refit', name: 'Full Refit', blurb: 'Fit 8 upgrades.', test: (run) => run.stats.upgradesBought >= 8 },
+  { id: 'brass-purse', name: 'Brass Purse', blurb: 'Hold 500 trader brass.', test: (run) => run.resources.brass >= 500 },
+  { id: 'data-archivist', name: 'Data Archivist', blurb: 'Earn 200 survey data.', test: (run) => run.stats.dataEarned >= 200 },
+  { id: 'wayfinder', name: 'Wayfinder', blurb: 'Plot 5 autohelm courses.', test: (run) => run.stats.autohelms >= 5 },
+  { id: 'long-burn', name: 'Long Burn', blurb: 'Hold one continuous burn for 5 seconds.', test: (run) => run.stats.longestBurn >= 5 },
+  { id: 'night-navigator', name: 'Night Navigator', blurb: 'Chart Kala Malam.', test: (run) => scanned(run, 'kala-malam') },
+  { id: 'crown-circuit', name: 'Crown Circuit', blurb: 'Chart Puncak Cakra.', test: (run) => scanned(run, 'puncak-cakra') },
+  { id: 'heart-listener', name: 'Heart Listener', blurb: 'Chart the Nusa Kala Heart.', test: (run) => scanned(run, 'nusa-heart') },
+  { id: 'three-bells', name: 'Three Bells', blurb: 'Complete 3 sorties.', test: (run) => run.stats.sortiesCompleted >= 3 },
+  { id: 'six-bells', name: 'Six Bells', blurb: 'Complete 6 sorties.', test: (run) => run.stats.sortiesCompleted >= 6 },
+  { id: 'nine-bells', name: 'Nine Bells', blurb: 'Complete all 9 sorties.', test: (run) => run.stats.sortiesCompleted >= 9 },
+  { id: 'journal-keeper', name: 'Journal Keeper', blurb: 'Write 20 expedition log entries.', test: (run) => run.stats.logEntries >= 20 },
+  { id: 'gentle-pilot', name: 'Gentle Pilot', blurb: 'Travel 10,000 leagues without a hull collision.', test: (run) => run.stats.distance >= 10000 && run.stats.collisions === 0 },
+  { id: 'dust-diver', name: 'Dust Diver', blurb: 'Chart 2 wonders in Bakau Verdigris.', test: (run) => sectorCount(run, 'bakau') >= 2 },
+  { id: 'hidden-caller', name: 'Hidden Caller', blurb: 'Reveal a hidden wonder.', test: (run) => run.stats.deepReveals >= 1 },
+  { id: 'port-regular', name: 'Port Regular', blurb: 'Dock at ports 5 times.', test: (run) => run.stats.dockCount >= 5 },
+  { id: 'homebound', name: 'Homebound', blurb: 'Return home after holding 10 charts.', test: (run) => run.stats.homeReturns >= 1 && run.stats.scans >= 10 },
+  { id: 'eclipse-seal', name: 'Eclipse Seal', blurb: 'Finish the campaign before Day 50.', test: (run) => run.stats.fastVictory >= 1 },
+  { id: 'grand-saujana', name: 'Grand Saujana', blurb: 'Chart every one of the 27 wonders.', test: (run) => run.stats.scans >= 27 },
+];
